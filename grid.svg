@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" shape-rendering="crispEdges">
+  <!-- Background grid tile for the landing page: faint lines with a brighter tick cross at each intersection -->
+  <path d="M0 50.5H100M50.5 0V100" fill="none" stroke="#fff" stroke-opacity=".035"/>
+  <path d="M44 50.5H57M50.5 44V57" fill="none" stroke="#fff" stroke-opacity=".2"/>
+</svg>

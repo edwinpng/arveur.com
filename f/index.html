@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- English is the default; f.js switches to German (class "show-de") when that is the visitor's
+     preferred language. Every text exists twice, marked lang="de" and lang="en". -->
+<html lang="en" class="show-en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Finder page for the QR labels on our equipment: https://arveur.com/f?<ID>.
+       Printed labels are permanent, so this address must keep working.
+       No analytics here, so a scanned item code never leaves this site. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Found something? · ARVEUR</title>
+  <meta name="theme-color" content="#181818">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <!-- In the head on purpose: it picks the language before anything is drawn. -->
+  <script src="/f/f.js"></script>
+</head>
+<body class="home finder">
+  <main>
+    <h1><img class="logo" src="/logo.svg" alt="ARVEUR" width="345" height="90"></h1>
+
+    <div class="finder-text" lang="de">
+      <p>Dieser Gegenstand ist Eigentum von ARVEUR Technologies.</p>
+      <p>Wenn Sie ihn gefunden haben, kontaktieren Sie uns bitte.</p>
+    </div>
+    <div class="finder-text" lang="en">
+      <p>This item is property of ARVEUR Technologies.</p>
+      <p>If you have found it, please contact us.</p>
+    </div>
+
+    <p class="finder-code" id="code-row" hidden>Code <strong id="code"></strong></p>
+    <p class="finder-note" id="code-bad" hidden>
+      <span lang="de">Der Code wurde nicht erkannt. Bitte kontaktieren Sie uns trotzdem.</span>
+      <span lang="en">We couldn't read the code. Please contact us anyway.</span>
+    </p>
+
+    <a class="button" id="mail" href="mailto:found@arveur.com?subject=Found%20item">
+      <span lang="de">E-Mail senden</span>
+      <span lang="en">Send an email</span>
+    </a>
+    <!-- The address is spelled out, with a copy button, for devices where the mail link does nothing. -->
+    <p class="finder-note">
+      <span class="address">found@arveur.com</span>
+      <button class="copy" id="copy" type="button" hidden>
+        <span lang="de">Adresse kopieren</span>
+        <span lang="en">Copy address</span>
+      </button>
+    </p>
+  </main>
+  <footer>
+    <span>&copy; <span id="year">2026</span> ARVEUR</span>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="/impressum.html">Impressum</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="/privacy.html">Privacy</a>
+  </footer>
+  <script src="/site.js"></script>
+</body>
+</html>

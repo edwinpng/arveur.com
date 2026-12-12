@@ -1,0 +1,243 @@
+/* Brand colours: white on dark grey, #A6E22E as the accent. */
+:root {
+  --bg: #181818;
+  --fg: #fff;
+  --muted: #a3a3a3;
+  --accent: #a6e22e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { height: 100%; overflow-y: auto; }
+
+body { min-height: 100%; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2.5rem;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+/* Landing page texture: a faint grid with tick crosses, fading out towards the edges.
+   It hangs off the logo so the grid stays vertically symmetric about the lettering's centre line
+   (which is the logo's centre line): that line runs midway between two grid lines. */
+.home {
+  position: relative;
+  overflow: clip;
+}
+
+.home h1 { position: relative; }
+
+.home h1::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  height: 200vh;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: url("/grid.svg") center calc(50% + 50px) / 100px 100px;
+  -webkit-mask-image: radial-gradient(ellipse 75vw 85vh at center, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75vw 85vh at center, #000 35%, transparent 100%);
+}
+
+h1 { line-height: 0; }
+
+.logo {
+  display: block;
+  width: min(36rem, 85vw);
+  height: auto;
+}
+
+.wordmark {
+  font-size: clamp(3rem, 12vw, 7rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.tagline {
+  color: var(--muted);
+  font-size: clamp(1rem, 2.5vw, 1.15rem);
+  letter-spacing: 0.02em;
+}
+
+a { color: var(--accent); }
+
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+footer {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+footer a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+footer a:hover,
+footer a:focus-visible {
+  color: var(--accent);
+}
+
+footer .sep { margin: 0 0.4em; }
+
+/* --- Finder page (f/index.html), reached from the QR labels on our equipment --- */
+[hidden] { display: none !important; }
+
+.finder main { gap: 1.75rem; }
+
+.finder .logo { width: min(18rem, 60vw); }
+
+.finder-text {
+  max-width: 30rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+/* Every text is there in German and English; f.js sets which one shows (see f/index.html). */
+.show-de .finder [lang="en"],
+.show-en .finder [lang="de"] { display: none; }
+
+.finder-text p + p { margin-top: 0.5rem; }
+
+.finder .address { user-select: all; }
+
+.copy {
+  margin-left: 0.6em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.finder-code {
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.finder-code strong {
+  margin-left: 0.4em;
+  color: var(--fg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.4rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+}
+
+.finder-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.button {
+  padding: 0.85rem 1.5rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--accent);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+
+.button:hover,
+.button:focus-visible {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* --- Legal pages (impressum.html, privacy.html) --- */
+.legal main {
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 3rem 1rem 4rem;
+  text-align: left;
+}
+
+.legal .back {
+  align-self: flex-start;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+
+.legal .back:hover,
+.legal .back:focus-visible { color: var(--accent); }
+
+.legal h1 {
+  line-height: 1.2;
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  margin-top: 2.5rem;
+}
+
+.legal h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 2rem 0 0.5rem;
+}
+
+.legal p,
+.legal li,
+.legal address {
+  color: #dcdcdc;
+  line-height: 1.6;
+  font-style: normal;
+}
+
+.legal p + p,
+.legal p + address,
+.legal ul + p { margin-top: 0.75rem; }
+
+.legal ul { padding-left: 1.25rem; margin-top: 0.5rem; }
+
+.legal .sub,
+.legal .updated {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
