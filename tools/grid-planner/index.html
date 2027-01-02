@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Same policy as the rest of the site, plus what this tool needs: blob: images for the pictures
+       you add, and for reading text in screenshots a worker and WebAssembly, both loaded from this
+       site. Nothing here can send your pictures anywhere: the only outside address allowed is
+       GoatCounter's page-view counter. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: https://arveur.goatcounter.com; worker-src 'self'; connect-src 'self' https://arveur.goatcounter.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <title>Profile grid planner · ARVEUR</title>
+  <meta name="description" content="Plan the order of your profile grid before you post: drag thumbnails around, add new ones, save drafts. Free, runs in your browser, and your pictures never leave your device.">
+  <meta name="theme-color" content="#181818">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/logo.svg" as="image">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/go.js" blocking="render"></script>
+  <link rel="stylesheet" href="/tools/tools.css">
+  <link rel="stylesheet" href="/tools/grid-planner/planner.css">
+  <link rel="canonical" href="https://arveur.com/tools/grid-planner/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ARVEUR">
+  <meta property="og:title" content="Profile grid planner">
+  <meta property="og:description" content="Plan the order of your profile grid before you post, in your browser.">
+  <meta property="og:url" content="https://arveur.com/tools/grid-planner/">
+  <meta property="og:image" content="https://arveur.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ARVEUR logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="module" src="/tools/grid-planner/app.js"></script>
+  <!-- Lets the browser prepare a page of this site while the pointer rests on its link -->
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/tools/field-kit/*"}},{"not":{"selector_matches":"[href*='#']"}}]},"eagerness":"moderate"}],"prefetch":[{"where":{"href_matches":"/tools/field-kit/*"},"eagerness":"moderate"}]}</script>
+</head>
+<body class="tool planner">
+  <header class="bar"><a class="bar-logo" href="/"><img src="/logo.svg" alt="ARVEUR" width="345" height="90"></a><a href="/tools/">Tools</a></header>
+  <main>
+    <div class="bench">
+      <div class="side">
+        <h1><span class="to-grid-planner">Profile grid planner</span></h1>
+        <p class="lead">Arrange your profile grid before you post. Nothing is uploaded.</p>
+
+        <p class="notice error" id="error" role="alert" hidden></p>
+
+        <div class="toolbar" role="toolbar" aria-label="Planner">
+          <input class="visually-hidden" id="file" type="file" accept="image/*" multiple>
+          <label class="button" for="file">Add pictures</label>
+          <button class="button quiet" type="button" data-panel="profile" aria-expanded="false" aria-controls="panel-profile">Profile</button>
+          <button class="button quiet" type="button" data-panel="view" aria-expanded="false" aria-controls="panel-view">View</button>
+          <button class="button quiet" type="button" data-panel="drafts" aria-expanded="false" aria-controls="panel-drafts">Drafts</button>
+          <button class="button quiet" type="button" data-panel="help" aria-expanded="false" aria-controls="panel-help">Help</button>
+        </div>
+
+        <div class="notice" id="import-note" role="status" aria-busy="false" hidden>
+          <button class="note-close" id="import-close" type="button" aria-label="Close this note">&times;</button>
+          <p id="import-text"></p>
+          <div class="progress-row"><progress id="import-progress" max="1" value="0" aria-labelledby="import-text" hidden></progress><span id="import-percent"></span></div>
+        </div>
+
+        <aside class="panels" id="panels" hidden>
+            <section class="panel" id="panel-profile" aria-label="Profile" hidden>
+              <div class="panel-head"><h2>Profile</h2><button class="button quiet panel-close" type="button">Close</button></div>
+              <form class="fields" id="profile" autocomplete="off">
+                <label for="f-handle">Username</label>
+                <input id="f-handle" name="handle" type="text" maxlength="30" spellcheck="false">
+                <label for="f-name">Name</label>
+                <input id="f-name" name="name" type="text" maxlength="64">
+                <label for="f-category">Category</label>
+                <input id="f-category" name="category" type="text" maxlength="64">
+                <label for="f-bio">Bio</label>
+                <textarea id="f-bio" name="bio" rows="3" maxlength="150"></textarea>
+                <p class="hint" id="glyph-hint" hidden>A circled number such as ① stands for an emoji from your screenshot.</p>
+                <label for="f-link">Link</label>
+                <input id="f-link" name="link" type="text" maxlength="100" spellcheck="false">
+                <label for="f-posts">Posts</label>
+                <input id="f-posts" name="posts" type="text" maxlength="12" placeholder="counted from the grid">
+                <label for="f-followers">Followers</label>
+                <input id="f-followers" name="followers" type="text" maxlength="12">
+                <label for="f-following">Following</label>
+                <input id="f-following" name="following" type="text" maxlength="12">
+              </form>
+              <div class="controls">
+                <input class="visually-hidden" id="avatar-file" type="file" accept="image/*">
+                <label class="button quiet" for="avatar-file">Choose profile picture</label>
+                <button class="button quiet" id="avatar-clear" type="button">Remove picture</button>
+              </div>
+              <h3>Highlights</h3>
+              <ul class="hl-list" id="hl-list"></ul>
+              <div class="controls">
+                <input class="visually-hidden" id="hl-file" type="file" accept="image/*" multiple>
+                <label class="button quiet" for="hl-file">Add highlight covers</label>
+              </div>
+            </section>
+
+            <section class="panel" id="panel-view" aria-label="View" hidden>
+              <div class="panel-head"><h2>View</h2><button class="button quiet panel-close" type="button">Close</button></div>
+              <fieldset class="row">
+                <legend class="visually-hidden">Colour mode</legend>
+                <label class="choice"><input type="radio" name="theme" value="light" checked> Light</label>
+                <label class="choice"><input type="radio" name="theme" value="dark"> Dark</label>
+              </fieldset>
+              <fieldset class="row">
+                <legend class="visually-hidden">Thumbnail shape</legend>
+                <label class="choice"><input type="radio" name="ratio" value="3x4" checked> 3:4 thumbnails</label>
+                <label class="choice"><input type="radio" name="ratio" value="4x5"> 4:5</label>
+                <label class="choice"><input type="radio" name="ratio" value="1x1"> Square</label>
+              </fieldset>
+              <div class="drafts">
+                <label for="device-style">Phone</label>
+                <select id="device-style">
+                  <option value="island">iPhone, pill cut-out</option>
+                  <option value="notch">iPhone, notch</option>
+                  <option value="classic">iPhone, home button</option>
+                  <option value="android">Android, punch hole</option>
+                </select>
+              </div>
+              <p class="hint" id="device-note" hidden></p>
+              <label class="choice"><input type="checkbox" id="show-planned" checked> Outline planned posts</label>
+              <label class="choice"><input type="checkbox" id="add-planned"> Mark the pictures I add as planned</label>
+            </section>
+
+            <section class="panel" id="panel-drafts" aria-label="Drafts" hidden>
+              <div class="panel-head"><h2>Drafts</h2><button class="button quiet panel-close" type="button">Close</button></div>
+              <div class="drafts">
+                <label for="draft">Open draft</label>
+                <select id="draft"></select>
+              </div>
+              <div class="controls">
+                <button class="button quiet" id="draft-new" type="button">New</button>
+                <button class="button quiet" id="draft-rename" type="button">Rename</button>
+                <button class="button quiet" id="draft-delete" type="button">Delete</button>
+              </div>
+              <div class="controls">
+                <button class="button quiet" id="draft-export" type="button">Save to file</button>
+                <input class="visually-hidden" id="draft-import" type="file" accept=".json,application/json">
+                <label class="button quiet" for="draft-import">Open file</label>
+              </div>
+              <p class="hint">Drafts live only in this browser and can be lost with its site data. <em>Save to file</em> keeps a copy or moves it to another device.</p>
+            </section>
+
+            <section class="panel about" id="panel-help" aria-label="Help" hidden>
+              <div class="panel-head"><h2>Help</h2><button class="button quiet panel-close" type="button">Close</button></div>
+              <ul>
+                <li><strong>Start</strong> with screenshots of your profile page: thumbnails, name and numbers are read from them. Take several for a long grid. Cut-off rows are skipped.</li>
+                <li><strong>Add</strong> the pictures you plan to post. They go to the front.</li>
+                <li><strong>Drag</strong> to reorder. On a phone, press and hold first.</li>
+                <li><strong>Click</strong> a thumbnail to mark, crop or remove it.</li>
+                <li><strong>Check</strong> the text that was read: letters are sometimes misread.</li>
+              </ul>
+              <p class="hint credits">Text is read with <a href="https://tesseract.projectnaptha.com/" rel="noopener">Tesseract.js</a> (<a href="/vendor/tesseract/LICENSE.md">Apache-2.0</a>). Emoji list: <a href="https://www.unicode.org/license.txt" rel="noopener">Unicode</a>.</p>
+            </section>
+          </aside>
+
+        <p class="hint mock-note"><span id="saved" aria-live="polite"></span> Not affiliated with Instagram or Meta.</p>
+      </div>
+
+      <section class="device-box" id="device-box" aria-label="Preview">
+        <div class="device" id="device" data-device="island">
+          <div class="phone" id="phone" data-theme="light" data-ratio="3x4">
+            <div class="p-status" aria-hidden="true">
+              <span id="v-clock">09:30</span>
+              <span class="p-net">
+                <svg class="p-signal" viewBox="0 0 18 12"><path d="M1.5 11V8.5M6.5 11V6M11.5 11V3.5M16.5 11V1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+                <svg class="p-wifi" viewBox="0 0 17 12"><path d="M1.2 4.4a10.4 10.4 0 0114.6 0M3.9 7.1a6.6 6.6 0 019.2 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="8.5" cy="10.1" r="1.5" fill="currentColor"/></svg>
+              </span>
+              <svg class="p-battery" viewBox="0 0 26 12"><rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="3" width="13" height="6" rx="1.4" fill="currentColor"/><path d="M23.5 4.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <span class="p-cutout" aria-hidden="true"></span>
+            <div class="p-screen" id="screen">
+              <div class="p-top">
+                <svg class="p-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="p-handle" id="v-handle"></span>
+                <svg class="p-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="p-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>
+              </div>
+
+              <div class="p-head">
+                <div class="p-avatar"><img id="v-avatar" alt="" hidden></div>
+                <div class="p-id">
+                  <div class="p-name" id="v-name"></div>
+                  <dl class="p-stats">
+                    <div><dt>posts</dt><dd id="v-posts"></dd></div>
+                    <div><dt>followers</dt><dd id="v-followers"></dd></div>
+                    <div><dt>following</dt><dd id="v-following"></dd></div>
+                  </dl>
+                </div>
+              </div>
+
+              <div class="p-bio">
+                <div class="p-category" id="v-category"></div>
+                <div class="p-text" id="v-bio"></div>
+                <div class="p-link" id="v-link"></div>
+              </div>
+
+              <div class="p-actions" aria-hidden="true">
+                <span class="p-btn primary">Follow</span>
+                <span class="p-btn">Message</span>
+                <span class="p-btn narrow"><svg class="p-icon small" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </div>
+
+              <ul class="p-highlights" id="v-highlights"></ul>
+
+              <div class="p-tabs" aria-hidden="true">
+                <span class="on"><svg class="p-icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+                <span><svg class="p-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg></span>
+                <span><svg class="p-icon" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 19.5c.6-2.4 2.3-3.6 4.5-3.6s3.9 1.2 4.5 3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+              </div>
+
+              <ol class="p-grid" id="grid" aria-label="Posts, newest first"></ol>
+              <p class="p-empty" id="empty">Add pictures, or screenshots of your profile.</p>
+            </div>
+            <div class="tile-bar" id="tile-tools" hidden>
+              <p id="adjust-hint" hidden>Drag the picture, scroll to zoom</p>
+              <div class="tile-row" id="tile-actions">
+                <button class="button quiet" id="tile-mark" type="button">Mark as planned</button>
+                <button class="button quiet" id="tile-adjust-start" type="button">Move and zoom</button>
+                <button class="button quiet" id="tile-remove" type="button">Remove</button>
+              </div>
+              <div class="tile-row" id="tile-crop" hidden>
+                <label>Zoom <input id="crop-zoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+                <button class="button quiet" id="crop-reset" type="button">Centre</button>
+                <button class="button" id="tile-adjust-done" type="button">Done</button>
+              </div>
+            </div>
+            <div class="p-homebar" aria-hidden="true"></div>
+            <div class="working" id="working" aria-hidden="true" hidden>
+              <div class="working-card">
+                <div class="spinner"></div>
+                <p id="working-text"></p>
+                <progress id="working-progress" max="1" value="0"></progress>
+                <p id="working-percent"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <span>&copy; <span id="year">2026</span> ARVEUR</span>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="/impressum.html">Impressum</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="/privacy.html">Privacy</a>
+  </footer>
+  <script src="/site.js"></script>
+  <script data-goatcounter="https://arveur.goatcounter.com/count" async src="/vendor/goatcounter/count.js"></script>
+</body>
+</html>

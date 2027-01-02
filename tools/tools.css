@@ -1,0 +1,326 @@
+/* Tool pages (/tools/...). Builds on /style.css: same colours, a left-aligned text column like the
+   legal pages, plus the form and preview pieces the tools need. */
+.tool main {
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 4rem;
+  text-align: left;
+}
+
+.tool h1 {
+  line-height: 1.2;
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.tool h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 2.25rem 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.tool p,
+.tool li {
+  color: #dcdcdc;
+  line-height: 1.6;
+}
+
+.tool p + p,
+.tool ul + p,
+.tool table + p { margin-top: 0.75rem; }
+
+.tool ul { padding-left: 1.25rem; margin-top: 0.5rem; }
+
+.tool .lead { margin-top: 0.5rem; }
+.tool h1 > span { display: inline-block; }
+
+.tool .hint,
+.tool .facts {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* The list of tools: the same entries as on the landing page (see "index of work" in style.css) */
+.index main { max-width: 64rem; }
+.tool .plates { margin-top: 2rem; padding: 0; }
+@media (min-width: 48.01rem) { .index .plates > li:first-child > .plate { padding-left: 0; } }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Notices --- */
+.notice {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 2px solid var(--muted);
+  background: #202020;
+}
+
+.notice.error { border-left-color: #ff6b6b; }
+
+/* --- Buttons: a.button comes from style.css; these make real buttons match it --- */
+button.button,
+label.button {
+  display: inline-block;
+  font: inherit;
+  cursor: url("/cursor-hand.svg") 12 2, pointer;
+}
+
+.button.quiet {
+  padding: 0.45rem 0.9rem;
+  border-color: #555;
+  color: var(--fg);
+  font-size: 0.9rem;
+}
+
+.button.quiet:hover,
+.button.quiet:focus-visible {
+  border-color: var(--accent);
+  background: var(--bg);
+  color: var(--accent);
+}
+
+button.button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+button.button:disabled {
+  border-color: #555;
+  color: var(--muted);
+  background: var(--bg);
+  cursor: url("/cursor.svg") 4 2, default;
+}
+
+/* --- File drop area --- */
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding: 2.5rem 1rem;
+  border: 1px dashed #555;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.drop.over { border-color: var(--accent); }
+
+.drop.compact { padding: 1.25rem 1rem; }
+
+.drop.compact .hint { display: none; }
+
+.drop .hint { margin: 0; }
+
+/* The label is the visible control, so it shows the hidden input's keyboard focus. */
+#file:focus-visible + .button {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.phone-only { display: none; }
+
+@media (pointer: coarse) and (max-width: 50rem) {
+  .phone-only { display: block; }
+}
+
+/* --- Progress --- */
+#work { margin-top: 1.5rem; }
+
+progress {
+  display: block;
+  width: 100%;
+  height: 0.4rem;
+  margin: 0.6rem 0 0.9rem;
+  border: 0;
+  border-radius: 2px;
+  background: #333;
+  accent-color: var(--accent);
+  appearance: none;
+}
+
+progress::-webkit-progress-bar { background: #333; border-radius: 2px; }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 2px; }
+progress::-moz-progress-bar { background: var(--accent); border-radius: 2px; }
+
+/* --- Before/after preview --- */
+.stage {
+  margin-top: 0.75rem;
+  background: #101010;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.stage canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+  color: #dcdcdc;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+input[type="range"] {
+  width: 10rem;
+  max-width: 40vw;
+  accent-color: var(--accent);
+}
+
+/* --- Settings --- */
+.tool fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tool fieldset:disabled { opacity: 0.5; }
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+  color: #dcdcdc;
+}
+
+.indent {
+  margin: 0.25rem 0 0.5rem 1.75rem;
+  color: #dcdcdc;
+}
+
+.indent .group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 0.4rem;
+}
+
+.indent.off { opacity: 0.5; }
+
+input[type="radio"] { accent-color: var(--accent); }
+
+input[type="number"] {
+  width: 5.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #202020;
+  color: var(--fg);
+  font: inherit;
+}
+
+input[type="number"]:invalid { border-color: #ff6b6b; }
+
+details { margin: 1rem 0 1.5rem; }
+
+summary {
+  width: fit-content;
+  color: var(--accent);
+  cursor: url("/cursor-hand.svg") 12 2, pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: max-content max-content 1fr;
+  align-items: baseline;
+  gap: 0.75rem 1rem;
+  margin: 1rem 0;
+  color: #dcdcdc;
+}
+
+@media (max-width: 40rem) {
+  .grid { grid-template-columns: max-content 1fr; }
+  .grid .hint { grid-column: 1 / -1; margin-top: -0.5rem; }
+}
+
+/* --- Result --- */
+#result video {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  margin-top: 1.25rem;
+  border-radius: 4px;
+  background: #101010;
+}
+
+.notes { color: var(--muted); font-size: 0.9rem; }
+
+.notes:empty { display: none; }
+
+.tool table {
+  width: 100%;
+  max-width: 28rem;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tool th,
+.tool td {
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  border-bottom: 1px solid #333;
+  color: #dcdcdc;
+  text-align: right;
+  font-weight: 400;
+}
+
+.tool th:first-child,
+.tool td:first-child { text-align: left; }
+
+.tool thead th { color: var(--muted); font-size: 0.9rem; }
+
+.tool tr.total td { border-bottom: 0; color: var(--muted); }
+
+.about { margin-top: 2rem; border-top: 1px solid #333; }
+.about details,
+details.more { margin: 0; border-bottom: 1px solid #333; }
+.about summary,
+details.more summary { width: auto; padding: 0.9rem 0; color: var(--fg); }
+.about summary:hover,
+details.more summary:hover { color: var(--accent); }
+.about details > :last-child { margin-bottom: 1.25rem; }
+details.more { border-top: 1px solid #333; margin-top: 2rem; }
+details.more > :last-child { margin-bottom: 1.25rem; }
+#numbers + .about { margin-top: 0; border-top: 0; }
+#numbers[hidden] + .about { margin-top: 2rem; border-top: 1px solid #333; }
+
+.credits { margin-top: 2rem; }
+
+/* Links styled as buttons sit on their own line here, so they need room for their padding. */
+.tool a.button { display: inline-block; }
+
+#result .button { margin-top: 0.5rem; }

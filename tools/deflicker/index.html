@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Same policy as the rest of the site, plus what this tool needs: its own worker, and blob:
+       addresses for playing and saving the finished video. Nothing here can send the video anywhere:
+       the only outside address allowed is GoatCounter's page-view counter. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self'; img-src 'self' https://arveur.goatcounter.com; media-src blob:; worker-src 'self'; connect-src 'self' https://arveur.goatcounter.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <title>Video deflicker · ARVEUR</title>
+  <meta name="description" content="Remove the flicker of LED and fluorescent lights from slow-motion video. Free, runs in your browser, and your video never leaves your device.">
+  <meta name="theme-color" content="#181818">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/logo.svg" as="image">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/go.js" blocking="render"></script>
+  <link rel="stylesheet" href="/tools/tools.css">
+  <link rel="canonical" href="https://arveur.com/tools/deflicker/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ARVEUR">
+  <meta property="og:title" content="Video deflicker">
+  <meta property="og:description" content="Remove light flicker from slow-motion video, in your browser.">
+  <meta property="og:url" content="https://arveur.com/tools/deflicker/">
+  <meta property="og:image" content="https://arveur.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ARVEUR logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="module" src="/tools/deflicker/app.js"></script>
+  <!-- Lets the browser prepare a page of this site while the pointer rests on its link -->
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/tools/field-kit/*"}},{"not":{"selector_matches":"[href*='#']"}}]},"eagerness":"moderate"}],"prefetch":[{"where":{"href_matches":"/tools/field-kit/*"},"eagerness":"moderate"}]}</script>
+</head>
+<body class="tool">
+  <header class="bar"><a class="bar-logo" href="/"><img src="/logo.svg" alt="ARVEUR" width="345" height="90"></a><a href="/tools/">Tools</a></header>
+  <main>
+    <h1><span class="to-deflicker">Video deflicker</span></h1>
+    <p class="lead">Takes the light flicker out of slow-motion video. Nothing is uploaded.</p>
+
+    <p class="notice" id="unsupported" hidden>This browser cannot do this. Try a current Chrome or Edge.</p>
+
+    <section id="pick">
+      <div class="drop" id="drop">
+        <p>Drop a video here</p>
+        <input class="visually-hidden" id="file" type="file" accept="video/*,.mov,.mp4,.m4v,.mkv,.webm">
+        <label class="button" for="file">Choose a video</label>
+        <p class="hint">MP4 or MOV, straight from the camera</p>
+        <p class="hint phone-only">Keep clips short on a phone: memory is limited.</p>
+      </div>
+    </section>
+
+    <section id="clip" hidden>
+      <h2 id="clip-name"></h2>
+      <p class="facts" id="clip-facts"></p>
+      <p class="notice" id="clip-note" hidden></p>
+    </section>
+
+    <section id="work" hidden aria-live="polite">
+      <p id="work-text"></p>
+      <progress id="work-bar" max="1" value="0"></progress>
+      <button class="button quiet" id="cancel" type="button">Cancel</button>
+    </section>
+
+    <p class="notice error" id="error" role="alert" hidden></p>
+    <p id="retry-row" hidden><button class="button" id="retry" type="button">Analyse again</button></p>
+
+    <section id="found" hidden>
+      <h2>Flicker</h2>
+      <p id="found-text"></p>
+      <p class="notice" id="found-note" hidden></p>
+    </section>
+
+    <section id="preview" hidden>
+      <h2>Preview</h2>
+      <p class="hint">Left: original. Right: deflickered. Drag to compare.</p>
+      <div class="stage">
+        <canvas id="stage" width="16" height="16" aria-label="Before and after preview"></canvas>
+      </div>
+      <div class="controls">
+        <button class="button quiet" id="play" type="button">Pause</button>
+        <label>Split <input id="split" type="range" min="0" max="100" value="50"></label>
+        <label>Position <input id="position" type="range" min="0" max="0" value="0"></label>
+        <span class="hint" id="position-text"></span>
+      </div>
+    </section>
+
+    <form id="settings" hidden>
+      <h2>Settings</h2>
+      <fieldset id="fields">
+        <legend class="visually-hidden">Flicker frequency</legend>
+        <label class="choice"><input type="radio" name="mode" value="auto" checked> Detect automatically</label>
+        <label class="choice"><input type="radio" name="mode" value="manual"> Set by hand</label>
+        <div class="indent" id="manual">
+          <label>Capture frame rate <input id="capture-fps" type="number" min="1" max="100000" step="any" value="240" inputmode="decimal"> fps</label>
+          <span class="group">
+            <label class="choice"><input type="radio" name="mains" value="50" checked> 50 Hz mains</label>
+            <label class="choice"><input type="radio" name="mains" value="60"> 60 Hz mains</label>
+          </span>
+          <p class="hint">The real recording speed, not the playback speed. Mains is 50 Hz in Europe, 60 Hz in the US.</p>
+        </div>
+
+        <details>
+          <summary>Advanced</summary>
+          <div class="grid">
+            <label for="harmonics">Harmonics</label>
+            <input id="harmonics" type="number" min="1" max="12" step="1" value="6" inputmode="numeric">
+            <span class="hint">More for hard-edged flicker</span>
+
+            <label for="window">Fit window</label>
+            <span><input id="window" type="number" min="16" max="480" step="1" value="48" inputmode="numeric"> frames</span>
+            <span class="hint">Shorter follows changing light, longer is steadier</span>
+
+            <label for="grid-w">Grid</label>
+            <span><input id="grid-w" type="number" min="8" max="512" step="1" placeholder="auto" inputmode="numeric"> &times; <input id="grid-h" type="number" min="8" max="512" step="1" placeholder="auto" inputmode="numeric"> cells</span>
+            <span class="hint">A change analyses the clip again</span>
+
+            <label for="smooth">Smoothing</label>
+            <span><input id="smooth" type="number" min="0" max="10" step="0.1" value="1.5" inputmode="decimal"> cells</span>
+            <span class="hint">Between neighbouring cells</span>
+
+            <label for="bitrate">Bitrate</label>
+            <span><input id="bitrate" type="number" min="1" max="200" step="any" placeholder="auto" inputmode="decimal"> Mbit/s</span>
+            <span class="hint">Empty: 1.5 times the original</span>
+          </div>
+          <button class="button quiet" id="defaults" type="button">Back to defaults</button>
+        </details>
+      </fieldset>
+      <p><button class="button" id="export" type="submit">Deflicker and save</button></p>
+    </form>
+
+    <section id="result" hidden>
+      <h2>Done</h2>
+      <p><a class="button" id="download" href="#" download>Download</a></p>
+      <ul class="notes" id="result-notes"></ul>
+      <video id="result-video" controls loop muted playsinline></video>
+    </section>
+
+    <section id="numbers" hidden>
+      <details class="more">
+        <summary>Measured flicker</summary>
+        <table>
+          <thead>
+            <tr><th scope="col">Part of the frame</th><th scope="col">Before</th><th scope="col" class="after">After</th></tr>
+          </thead>
+          <tbody id="numbers-body"></tbody>
+        </table>
+        <p class="hint" id="numbers-hint"></p>
+      </details>
+    </section>
+
+    <section class="about">
+      <details>
+        <summary>How it works</summary>
+        <p>Lights on mains power pulse 100 or 120 times a second, and slow motion is fast enough to catch it. The pulse repeats exactly, so the tool measures it in each part of the picture and divides it out. No frames are blended: the picture stays sharp.</p>
+      </details>
+      <details>
+        <summary>Limits</summary>
+        <ul>
+          <li>The recording needs one constant frame rate, without speed ramps.</li>
+          <li>Very long clips may not fit in memory.</li>
+          <li>HDR becomes standard dynamic range.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Avoid flicker while filming</summary>
+        <p>Use a 1/100 s shutter under 50 Hz mains or 1/120 s under 60 Hz. At higher frame rates, use daylight or flicker-free lamps.</p>
+      </details>
+      <p class="hint credits">Reads and writes video with <a href="https://mediabunny.dev/" rel="noopener">Mediabunny</a> (<a href="/vendor/mediabunny/LICENSE">MPL-2.0</a>).</p>
+    </section>
+  </main>
+  <footer>
+    <span>&copy; <span id="year">2026</span> ARVEUR</span>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="/impressum.html">Impressum</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="/privacy.html">Privacy</a>
+  </footer>
+  <script src="/site.js"></script>
+  <script data-goatcounter="https://arveur.goatcounter.com/count" async src="/vendor/goatcounter/count.js"></script>
+</body>
+</html>

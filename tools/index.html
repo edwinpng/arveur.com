@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self'; img-src 'self' https://arveur.goatcounter.com; connect-src https://arveur.goatcounter.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <title>Tools · ARVEUR</title>
+  <meta name="description" content="Small free tools from ARVEUR that run in your browser.">
+  <meta name="theme-color" content="#181818">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/logo.svg" as="image">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/go.js" blocking="render"></script>
+  <link rel="stylesheet" href="/tools/tools.css">
+  <link rel="canonical" href="https://arveur.com/tools/">
+  <!-- Lets the browser prepare a page of this site while the pointer rests on its link -->
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/tools/field-kit/*"}},{"not":{"selector_matches":"[href*='#']"}}]},"eagerness":"moderate"}],"prefetch":[{"where":{"href_matches":"/tools/field-kit/*"},"eagerness":"moderate"}]}</script>
+</head>
+<body class="tool index">
+  <header class="bar"><a class="bar-logo" href="/"><img src="/logo.svg" alt="ARVEUR" width="345" height="90"></a></header>
+  <main>
+    <h1>Tools</h1>
+    <p class="lead">Free, and your files stay on your device.</p>
+
+    <ul class="plates">
+        <li>
+          <a class="plate" href="/tools/deflicker/">
+            <svg class="icon icon-flicker" viewBox="0 0 40 40" aria-hidden="true"><rect class="b" x="2" y="7" width="5" height="26"/><rect class="b dim" x="9.5" y="7" width="5" height="26"/><rect class="b dim" x="17" y="7" width="5" height="26"/><rect class="b" x="24.5" y="7" width="5" height="26"/><rect class="b dim" x="32" y="7" width="5" height="26"/></svg>
+            <span class="plate-name"><span class="to-deflicker">Video deflicker</span></span>
+            <span class="plate-text">Removes light flicker from slow motion.</span>
+          </a>
+        </li>
+        <li>
+          <a class="plate" href="/tools/grid-planner/">
+            <svg class="icon icon-grid" viewBox="0 0 40 40" aria-hidden="true"><rect class="t" x="6.5" y="2" width="8" height="11"/><rect class="t a" x="16" y="2" width="8" height="11"/><rect class="t" x="25.5" y="2" width="8" height="11"/><rect class="t" x="6.5" y="14.5" width="8" height="11"/><rect class="t" x="16" y="14.5" width="8" height="11"/><rect class="t b" x="25.5" y="14.5" width="8" height="11"/><rect class="t" x="6.5" y="27" width="8" height="11"/><rect class="t" x="16" y="27" width="8" height="11"/><rect class="t" x="25.5" y="27" width="8" height="11"/></svg>
+            <span class="plate-name"><span class="to-grid-planner">Profile grid planner</span></span>
+            <span class="plate-text">Plan your grid before you post.</span>
+          </a>
+        </li>
+        <li>
+          <a class="plate" href="/tools/field-kit/">
+            <svg class="icon icon-kit" viewBox="0 0 40 40" aria-hidden="true"><path d="M21 3.5c9-.6 15.800 6 15.500 15.500S30 36.800 20 36.500 3.200 29.500 3.500 19.500 11 4 21 3.500Z"/><path d="M21 10.500c5.500-.3 8.800 3.700 8.500 9s-4 9.800-9.500 10-9.700-4.200-9.500-9.500 4.500-9.200 10.500-9.500Z"/><path class="cone" d="M20 20l3.500 14a14.400 14.400 0 0 0 7.500-4.500z"/><circle cx="20" cy="20" r="2.600"/></svg>
+            <span class="plate-name"><span class="to-field-kit">Field kit planner</span></span>
+            <span class="plate-text">Set up launch day gear in a 3D desert.</span>
+          </a>
+        </li>
+    </ul>
+  </main>
+  <footer>
+    <span>&copy; <span id="year">2026</span> ARVEUR</span>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="/impressum.html">Impressum</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="/privacy.html">Privacy</a>
+  </footer>
+  <script src="/site.js"></script>
+  <script data-goatcounter="https://arveur.goatcounter.com/count" async src="/vendor/goatcounter/count.js"></script>
+</body>
+</html>

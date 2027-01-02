@@ -1,0 +1,61 @@
+/* The media section of the main page: the globe fills a screen of its own, the rest lies on top of it, as in the field kit planner. */
+.world { --edge: max(1.25rem, calc((100vw - 76rem) / 2 + 1.25rem)); position: relative; text-align: left; height: 100vh; height: 100svh; min-height: 34rem; overflow: hidden; }
+.world canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#view, #marks, .place { opacity: 0; transition: opacity 0.6s; }
+.world.on #view, .world.on #marks, .world.on .place { opacity: 1; }
+#marks { touch-action: pan-y; /* beside the globe; on it, globe.js keeps the page still */ user-select: none; -webkit-user-select: none; }
+#marks.hit { cursor: url("/cursor-hand.svg") 12 2, pointer; }
+#marks:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+/* keeps the text readable when the globe is zoomed in */
+.world::before, .world::after { content: ""; position: absolute; z-index: 1; left: 0; width: 34rem; height: 22rem; max-width: 100%; pointer-events: none; }
+.world::before { top: 0; background: radial-gradient(ellipse farthest-side at 0 0, rgb(24 24 24 / 0.85) 25%, transparent); }
+.world::after { bottom: 0; background: radial-gradient(ellipse farthest-side at 0 100%, rgb(24 24 24 / 0.85) 25%, transparent); }
+
+/* continues the index above it: the same line, the same two columns */
+.world .intro { position: absolute; z-index: 2; left: var(--edge); right: var(--edge); top: 0; display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: baseline; padding-top: 1.1rem; border-top: 1px solid var(--line); pointer-events: none; }
+.world h2 { font-size: 1.15rem; font-weight: 400; }
+.world .intro p { max-width: 15rem; padding-left: 1.3rem; color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
+
+/* The place in view, where the field kit planner has its clock */
+.place { position: absolute; z-index: 2; left: var(--edge); bottom: 1.5rem; max-width: min(24rem, calc(100vw - 2.5rem)); text-shadow: 0 1px 10px rgb(0 0 0 / 0.5); }
+#name { font-size: 2.6rem; line-height: 1.1; }
+#where { margin-top: 0.2rem; color: #dcdcdc; font-variant-numeric: tabular-nums; }
+#text { margin-top: 0.6rem; color: #dcdcdc; line-height: 1.5; }
+#photo { display: block; width: 100%; max-height: 14rem; margin-bottom: 0.9rem; border-radius: 4px; object-fit: cover; }
+#link { display: inline-block; margin-top: 0.4rem; }
+.hands { display: flex; gap: 0.4rem; margin-top: 0.9rem; }
+.hands button { display: grid; place-items: center; min-width: 2.75rem; height: 2.75rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 5px; background: rgb(24 24 24 / 0.9); color: var(--fg); font: inherit; }
+.hands button:hover { border-color: rgb(255 255 255 / 0.45); }
+.hands button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.hands #all { padding: 0 0.95rem; }
+.hands svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.world button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* All places: a small panel right above its button, so the globe stays in sight and the same button closes it again */
+#list { margin-top: 0.9rem; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: rgb(24 24 24 / 0.9); text-shadow: none; }
+#parts { display: flex; border-bottom: 1px solid var(--line); }
+#parts button { flex: auto; min-height: 2.75rem; padding: 0 0.5rem; border: 0; background: none; color: var(--muted); font: inherit; white-space: nowrap; }
+#parts button:hover { color: var(--fg); }
+#parts button[aria-pressed="true"] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+#names { display: flex; flex-wrap: wrap; margin: 0; padding: 0.4rem 0.5rem; list-style: none; }
+#names button { padding: 0.4rem 0.5rem; border: 0; background: none; color: #e2e2e2; font: inherit; white-space: nowrap; }
+@media (pointer: coarse) { #names button { padding-block: 0.62rem; } }
+#names button:hover, #names button[aria-current="true"] { color: var(--accent); }
+.world #list button:focus-visible { outline-offset: -3px; }
+
+.world footer { position: absolute; z-index: 2; right: var(--edge); bottom: 1rem; padding: 0; text-align: right; font-size: 0.8rem; }
+.world .none { position: absolute; z-index: 1; left: 1.25rem; top: 7rem; max-width: 20rem; color: var(--muted); }
+.flat .place > :not(#list) { display: none; }
+
+@media (max-width: 45rem) {
+  .world .intro { display: block; }
+  .world .intro p { max-width: none; margin-top: 0.15rem; padding: 0; }
+  .place { bottom: calc(3rem + env(safe-area-inset-bottom)); }
+  #name { font-size: 2rem; }
+  /* two rows to swipe sideways; the last column is cut off, which shows that there is more */
+  #names { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 2.75rem); justify-content: start; padding: 0.2rem 0.5rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  #names::-webkit-scrollbar { display: none; }
+  #names button { height: 100%; padding: 0 0.6rem; }
+  .world footer { left: 1.25rem; right: auto; bottom: calc(0.9rem + env(safe-area-inset-bottom)); }
+}

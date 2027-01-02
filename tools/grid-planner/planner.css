@@ -1,0 +1,617 @@
+/* Profile grid planner (/tools/grid-planner/). Builds on /style.css and /tools/tools.css.
+   The phone preview has its own light and dark colours, independent of the site's dark theme;
+   its sizes are variables so they are easy to tune. */
+/* The phone stands beside the controls and always has the proportions of a real one: it is as tall as
+   the window allows, and everything drawn on its screen is sized in --u, one pixel of a phone that is
+   406 pixels wide with its frame. So a small window makes the whole phone smaller, never shorter. */
+.planner main { justify-content: center; max-width: none; padding: 0 1.25rem 1.5rem; }
+
+.bench {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2rem 5rem;
+}
+
+.side { flex: 0 1 27rem; min-width: 0; padding-top: 1.5rem; }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.toolbar .button { padding: 0.45rem 0.9rem; font-size: 0.95rem; }
+
+.toolbar .button.on { border-color: var(--accent); color: var(--accent); }
+
+#import-note {
+  position: relative;
+  margin-top: 1.25rem;
+  padding-right: 2.6rem;
+}
+
+.note-close {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.5rem;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: url("/cursor-hand.svg") 12 2, pointer;
+}
+.note-close:hover, .note-close:focus-visible { color: var(--accent); }
+#import-note[aria-busy="true"] .note-close { display: none; }
+
+.drafts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  margin-top: 0.75rem;
+  color: #dcdcdc;
+}
+
+.drafts select,
+.fields input,
+.fields textarea,
+.hl-list input {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #202020;
+  color: var(--fg);
+  font: inherit;
+}
+
+.drafts select { flex: 1; min-width: 0; max-width: 16rem; }
+
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.visually-hidden:focus-visible + .button {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.panels { margin-top: 1.75rem; }
+
+/* --outer: width to height of the whole phone with its frame, set by applyDevice() in app.js */
+.device-box {
+  --outer: 0.4757;
+  --u: calc(100cqw / 406);
+  width: min(100%, 27rem, max(34rem, 100vh - 6rem) * var(--outer));
+  width: min(100%, 27rem, max(34rem, 100dvh - 6rem) * var(--outer));
+  container-type: inline-size;
+}
+
+@media (max-width: 52rem) {
+  .bench { gap: 1.5rem; }
+  .side { flex-basis: 100%; max-width: 30rem; padding-top: 0.5rem; }
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.panel-head h2 { margin: 0; }
+.panel h3 { margin: 1.5rem 0 0.25rem; font-size: 1rem; font-weight: 600; }
+.panel .choice { display: flex; margin-top: 0.5rem; }
+
+.planner .mock-note { margin-top: 1.25rem; }
+#saved { display: block; }
+
+.planner .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.planner input[type="checkbox"] { accent-color: var(--accent); }
+
+/* --- The phone: a plain frame around a screen that scrolls on its own --- */
+.device {
+  padding: calc(11 * var(--u));
+  border: 1px solid #4a4a4a;
+  border-radius: calc(50 * var(--u));
+  background: #0c0c0c;
+  box-shadow: 0 0 0 calc(2 * var(--u)) #1c1c1c, 0 calc(24 * var(--u)) calc(60 * var(--u)) rgb(0 0 0 / 0.5);
+}
+
+.planner.drop-over .device { border-color: var(--accent); box-shadow: 0 0 0 calc(2 * var(--u)) var(--accent); }
+
+/* --- Phone preview --- */
+.phone {
+  --p-bg: #fdfdfc;
+  --p-fg: #14161a;
+  --p-muted: #6c7078;
+  --p-line: #e2e3e6;
+  --p-soft: #eceef1;
+  --p-link: #1f4fa8;
+  --p-planned: #e07a1c;
+  --p-pad: calc(14 * var(--u));
+  --p-gap: calc(2 * var(--u));
+  --p-avatar: calc(78 * var(--u));
+  --p-hl: calc(62 * var(--u));
+  --p-ratio: 3 / 4;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: var(--p-aspect, 1179 / 2556);
+  overflow: hidden;
+  border-radius: calc(39 * var(--u));
+  background: var(--p-bg);
+  color: var(--p-fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: calc(14 * var(--u));
+  line-height: 1.35;
+  color-scheme: light;
+}
+
+.phone[data-theme="dark"] {
+  --p-bg: #0b0c0e;
+  --p-fg: #f3f4f6;
+  --p-muted: #9a9ea7;
+  --p-line: #26282d;
+  --p-soft: #1f2126;
+  --p-link: #a9c4ff;
+  --p-planned: #ffa040;
+  color-scheme: dark;
+}
+
+.phone[data-ratio="4x5"] { --p-ratio: 4 / 5; }
+.phone[data-ratio="1x1"] { --p-ratio: 1 / 1; }
+
+.p-status {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: calc(6 * var(--u));
+  padding: calc(13 * var(--u)) calc(28 * var(--u)) calc(7 * var(--u));
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#v-clock { margin-right: auto; }
+.p-net { display: flex; align-items: center; gap: calc(6 * var(--u)); }
+.p-status svg { height: calc(12 * var(--u)); }
+
+/* The camera cut-out, by kind of phone (see the device styles at the end of this file) */
+.p-cutout {
+  position: absolute;
+  top: calc(11 * var(--u));
+  left: 50%;
+  z-index: 4;
+  width: calc(92 * var(--u));
+  height: calc(27 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: #000;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.p-screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.p-screen::-webkit-scrollbar { display: none; }
+.has-bar .p-screen { padding-bottom: calc(76 * var(--u)); }
+
+.p-homebar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(7 * var(--u));
+  z-index: 4;
+  width: 34%;
+  height: calc(5 * var(--u));
+  margin-left: -17%;
+  border-radius: calc(3 * var(--u));
+  background: var(--p-fg);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* A selected thumbnail's buttons, laid over the bottom of the screen */
+.tile-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 20px;
+  z-index: 4;
+  padding: 8px;
+  border: 1px solid #555;
+  border-radius: 14px;
+  background: rgb(22 22 22 / 0.94);
+  color: #eee;
+  font-family: inherit;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+.tile-bar[hidden], .tile-row[hidden] { display: none; }
+.tile-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.tile-bar .button { padding: 0.35rem 0.6rem; font-size: 13px; white-space: nowrap; }
+.tile-row label { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; font-size: 13px; }
+.tile-row input[type="range"] { flex: 1; width: auto; min-width: 0; max-width: none; }
+#adjust-hint { margin: 0 0 6px; color: #bbb; font-size: 12px; text-align: center; }
+
+.p-icon { width: calc(24 * var(--u)); height: calc(24 * var(--u)); flex: none; }
+.p-icon.small { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+
+.p-top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  padding: calc(8 * var(--u)) var(--p-pad) calc(10 * var(--u));
+  background: var(--p-bg);
+}
+
+.p-handle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(17 * var(--u));
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p-head {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  padding: calc(8 * var(--u)) var(--p-pad) 0;
+}
+
+.p-avatar {
+  flex: none;
+  width: var(--p-avatar);
+  height: var(--p-avatar);
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--p-soft);
+}
+
+.p-avatar img,
+.p-highlights img,
+.tile img,
+.hl-list img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.p-id { flex: 1; min-width: 0; }
+
+.p-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p-stats {
+  display: flex;
+  gap: calc(8 * var(--u));
+  margin-top: calc(6 * var(--u));
+}
+
+.p-stats div {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  min-width: 0;
+}
+
+.p-stats dt { color: var(--p-fg); font-size: calc(13 * var(--u)); }
+.p-stats dd { font-size: calc(16 * var(--u)); font-weight: 700; }
+
+.p-bio { padding: calc(10 * var(--u)) var(--p-pad) 0; overflow-wrap: anywhere; }
+
+.p-bio div:empty { display: none; }
+
+.p-category { color: var(--p-muted); }
+
+.p-text { white-space: pre-line; }
+
+.p-link { color: var(--p-link); font-weight: 600; }
+
+.p-actions {
+  display: flex;
+  gap: calc(6 * var(--u));
+  padding: calc(12 * var(--u)) var(--p-pad) 0;
+}
+
+.p-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: calc(34 * var(--u));
+  border-radius: calc(9 * var(--u));
+  background: var(--p-soft);
+  font-weight: 600;
+}
+
+.p-btn.primary { background: var(--p-fg); color: var(--p-bg); }
+
+.p-btn.narrow { flex: none; width: calc(34 * var(--u)); }
+
+.p-highlights {
+  display: flex;
+  gap: calc(14 * var(--u));
+  margin: 0;
+  padding: calc(14 * var(--u)) var(--p-pad) calc(2 * var(--u));
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.p-highlights:empty { display: none; }
+
+.p-highlights li {
+  flex: none;
+  width: calc(var(--p-hl) + calc(8 * var(--u)));
+  color: var(--p-fg);
+  font-size: calc(12 * var(--u));
+  line-height: 1.3;
+  text-align: center;
+}
+
+.p-highlights .ring {
+  width: calc(var(--p-hl) + calc(8 * var(--u)));
+  height: calc(var(--p-hl) + calc(8 * var(--u)));
+  margin-bottom: calc(4 * var(--u));
+  padding: calc(3 * var(--u));
+  border: 1px solid var(--p-line);
+  border-radius: 50%;
+}
+
+.p-highlights img { border-radius: 50%; }
+
+.p-highlights span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p-tabs {
+  display: flex;
+  margin-top: calc(12 * var(--u));
+  border-bottom: 1px solid var(--p-line);
+}
+
+.p-tabs span {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  padding: calc(9 * var(--u)) 0;
+  border-bottom: calc(2 * var(--u)) solid transparent;
+  color: var(--p-muted);
+}
+
+.p-tabs .on { border-bottom-color: var(--p-fg); color: var(--p-fg); }
+
+.p-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--p-gap);
+  margin: 0;
+  padding: var(--p-gap) 0 0;
+  list-style: none;
+}
+
+.p-empty {
+  padding: 3rem 2rem 3.5rem;
+  color: var(--p-muted) !important;
+  text-align: center;
+}
+
+.tile {
+  position: relative;
+  aspect-ratio: var(--p-ratio);
+  background: var(--p-soft);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overflow: hidden;   /* a zoomed-in picture stays inside its tile */
+}
+
+.tile img { pointer-events: none; }
+
+/* The frame is its own layer on top, so that neither the picture nor the "planned" label hides it. */
+.tile:focus-visible,
+.tile.selected { z-index: 1; outline: none; }
+
+.tile:focus-visible::before,
+.tile.selected::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 3px solid var(--accent);
+  pointer-events: none;
+}
+
+/* While the picture is being moved inside its thumbnail */
+.tile.adjusting { cursor: move; touch-action: none; }
+.tile.adjusting::before { border-style: dashed; }
+
+
+.show-planned .tile.planned::after {
+  content: "planned";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  padding: calc(5 * var(--u)) calc(7 * var(--u));
+  border: calc(2 * var(--u)) dashed var(--p-planned);
+  color: #fff;
+  font-size: calc(11 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 calc(3 * var(--u)) #000, 0 0 calc(6 * var(--u)) #000;
+  pointer-events: none;
+}
+
+.tile.lifted { opacity: 0.25; }
+
+.ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.55);
+  cursor: grabbing;
+  pointer-events: none;
+}
+
+.ghost img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dragging,
+.dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+
+/* --- Editor --- */
+.fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 0.75rem;
+  color: #dcdcdc;
+}
+
+.fields textarea { resize: vertical; }
+
+.hl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-left: 0 !important;
+  list-style: none;
+}
+
+.hl-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hl-list img {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+}
+
+.hl-list input { flex: 1; min-width: 0; }
+
+
+/* --- Progress while a screenshot is processed --- */
+#import-note p { margin: 0; }
+.progress-row { display: flex; align-items: center; gap: 0.75rem; }
+.progress-row:has(progress[hidden]) { display: none; }
+.progress-row progress { flex: 1; height: 0.5rem; margin-top: 0.6rem; accent-color: var(--accent); }
+.progress-row span { margin-top: 0.6rem; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* --- Emoji shown as cut out of a screenshot --- */
+.phone .glyph { display: inline; height: 1.22em; width: auto; vertical-align: -0.24em; margin: 0 0.07em; }
+#glyph-hint { grid-column: 2; margin: -0.3rem 0 0; }
+
+/* --- Progress laid over the preview while a screenshot is processed --- */
+.working {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgb(10 10 10 / 0.72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.working[hidden] { display: none; }
+.working-card {
+  width: min(84%, 19rem);
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--accent);
+  background: #161616;
+  color: #f2f2f2;
+  text-align: center;
+  font-size: 0.95rem;
+}
+.working-card p { margin: 0; }
+.working-card progress { width: 100%; height: 0.5rem; margin: 0.9rem 0 0.4rem; accent-color: var(--accent); }
+#working-percent { color: var(--muted); font-variant-numeric: tabular-nums; }
+.spinner {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0 auto 0.8rem;
+  border: 3px solid #444;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+.panel.about { margin-top: 0; border-top: 0; }
+
+/* --- Kinds of phone. The default above is an iPhone with a pill-shaped cut-out. --- */
+.device[data-device="notch"] { border-radius: calc(48 * var(--u)); }
+.device[data-device="notch"] .phone { border-radius: calc(37 * var(--u)); }
+.device[data-device="notch"] .p-cutout { top: 0; width: 42%; height: calc(29 * var(--u)); border-radius: 0 0 calc(19 * var(--u)) calc(19 * var(--u)); }
+.device[data-device="notch"] .p-status { padding: calc(12 * var(--u)) calc(24 * var(--u)) calc(8 * var(--u)) calc(34 * var(--u)); }
+
+.device[data-device="android"] { padding: calc(7 * var(--u)); border-radius: calc(36 * var(--u)); }
+.device[data-device="android"] .phone { border-radius: calc(29 * var(--u)); }
+.device[data-device="android"] .p-cutout { top: calc(11 * var(--u)); width: calc(15 * var(--u)); height: calc(15 * var(--u)); border-radius: 50%; }
+.device[data-device="android"] .p-status { padding: calc(11 * var(--u)) calc(20 * var(--u)) calc(7 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 500; }
+.device[data-device="android"] .p-net { flex-direction: row-reverse; }
+.device[data-device="android"] .p-homebar { width: 26%; height: calc(4 * var(--u)); margin-left: -13%; bottom: calc(8 * var(--u)); }
+
+.device[data-device="classic"] { position: relative; padding: calc(74 * var(--u)) calc(13 * var(--u)) calc(80 * var(--u)); border-radius: calc(56 * var(--u)); }
+.device[data-device="classic"] .phone { border-radius: calc(2 * var(--u)); }
+.device[data-device="classic"] .p-cutout,
+.device[data-device="classic"] .p-homebar { display: none; }
+.device[data-device="classic"]::before,
+.device[data-device="classic"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.device[data-device="classic"]::before { top: calc(34 * var(--u)); width: calc(56 * var(--u)); height: calc(6 * var(--u)); border-radius: calc(3 * var(--u)); background: #2e2e2e; }
+.device[data-device="classic"]::after { bottom: calc(15 * var(--u)); width: calc(50 * var(--u)); height: calc(50 * var(--u)); border: calc(2 * var(--u)) solid #3a3a3a; border-radius: 50%; }
+.device[data-device="classic"] .p-status { padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(3 * var(--u)); font-size: calc(12 * var(--u)); }
+.device[data-device="classic"] .p-net { order: -1; }
+.device[data-device="classic"] #v-clock { margin: 0 auto; }
+.device[data-device="classic"] .p-status svg { height: calc(10 * var(--u)); }

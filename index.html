@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Only this site's own files may run or load; analytics may only talk to GoatCounter.
+       Update this (on every page) when adding fonts, embeds or other external resources. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self'; img-src 'self' https://arveur.goatcounter.com; connect-src https://arveur.goatcounter.com; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <title>ARVEUR</title>
+  <meta name="description" content="ARVEUR: hardware, software and media.">
+  <meta name="theme-color" content="#181818">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/media/media.css">
+  <script src="/go.js" blocking="render"></script>
+  <link rel="canonical" href="https://arveur.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ARVEUR">
+  <meta property="og:title" content="ARVEUR">
+  <meta property="og:url" content="https://arveur.com/">
+  <meta property="og:image" content="https://arveur.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ARVEUR logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "name": "ARVEUR", "url": "https://arveur.com/" },
+      { "@type": "Organization", "name": "ARVEUR", "url": "https://arveur.com/", "logo": "https://arveur.com/logo-square.png" }
+    ]
+  }
+  </script>
+  <!-- Lets the browser prepare a page of this site while the pointer rests on its link -->
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/tools/field-kit/*"}},{"not":{"selector_matches":"[href*='#']"}}]},"eagerness":"moderate"}],"prefetch":[{"where":{"href_matches":"/tools/field-kit/*"},"eagerness":"moderate"}]}</script>
+</head>
+<body class="home">
+  <main>
+    <div class="front">
+    <div class="hero">
+      <!-- The grid and the logo are part of this file, not files of their own, so that both are there in
+           the page's first picture. Keep the logo the same as logo.svg. -->
+      <h1>
+        <svg class="sheet" aria-hidden="true">
+          <defs>
+            <pattern id="grid" x="-50" width="100" height="100" patternUnits="userSpaceOnUse">
+              <path d="M0 50.5H100M50.5 0V100" stroke="#fff" stroke-opacity=".035"/>
+              <path d="M44 50.5H57M50.5 44V57" stroke="#fff" stroke-opacity=".2"/>
+            </pattern>
+          </defs>
+          <svg x="50%" y="50%" overflow="visible"><rect x="-4000" y="-4000" width="8000" height="8000" fill="url(#grid)"/></svg>
+        </svg>
+        <svg class="logo" id="logo" width="345" height="90" xmlns="http://www.w3.org/2000/svg" viewBox="5 5 345 90" role="img" aria-label="ARVEUR">
+  <g fill="#fff">
+    <path fill-rule="evenodd" d="M5 45a40 40 0 1 0 80 0a40 40 0 1 0-80 0ZM5 50 95 5 5 95 43 44 55 37Z"/>
+    <path d="M 101.067,65.0 C 100.4132,65.0 100.0,64.2975 100.3177,63.7261 L 116.0431,35.4407 C 116.1943,35.1687 116.4811,35.0 116.7924,35.0 L 123.1484,35.0 C 123.4597,35.0 123.7465,35.1687 123.8977,35.4407 L 139.6231,63.7261 C 139.9408,64.2975 139.5276,65.0 138.8738,65.0 L 133.471,65.0 C 133.1597,65.0 132.8729,64.8313 132.7217,64.5593 L 129.4444,58.6643 L 110.4964,58.6643 L 107.2191,64.5593 C 107.0679,64.8313 106.7811,65.0 106.4698,65.0 L 101.067,65.0 M 113.5289,53.2098 L 126.4119,53.2098 L 120.2431,42.114 L 119.6977,42.114 L 113.5289,53.2098"/>
+    <path d="M 145.455,65.0 C 144.9815,65.0 144.5977,64.6162 144.5977,64.1427 L 144.5977,35.8573 C 144.5977,35.3838 144.9815,35.0 145.455,35.0 L 174.3064,35.0 C 178.0343,35.0 181.0564,38.0221 181.0564,41.75 L 181.0564,47.215 C 181.0564,50.943 178.0343,53.965 174.3064,53.965 L 173.5462,53.965 L 179.8443,63.6762 C 180.2142,64.2466 179.8048,65.0 179.125,65.0 L 173.4973,65.0 C 173.199,65.0 172.9222,64.845 172.7663,64.5906 L 166.2548,53.965 L 151.3109,53.965 L 151.3109,64.1427 C 151.3109,64.6162 150.9271,65.0 150.4536,65.0 L 145.455,65.0 M 174.2547,43.0345 C 174.2547,41.6097 173.0996,40.4545 171.6747,40.4545 L 151.3109,40.4545 L 151.3109,48.4685 L 171.67,48.5058 C 173.0967,48.5084 174.2547,47.3525 174.2547,45.9258 L 174.2547,43.0345"/>
+    <path d="M 199.7142,65.0 C 199.403,65.0 199.1162,64.8313 198.9649,64.5593 L 183.2396,36.2739 C 182.9219,35.7025 183.3351,35.0 183.9889,35.0 L 189.3917,35.0 C 189.7029,35.0 189.9897,35.1687 190.141,35.4407 L 202.6195,57.886 L 203.165,57.886 L 215.6436,35.4407 C 215.7948,35.1687 216.0816,35.0 216.3929,35.0 L 221.7957,35.0 C 222.4495,35.0 222.8627,35.7025 222.545,36.2739 L 206.8196,64.5593 C 206.6684,64.8313 206.3815,65.0 206.0703,65.0 L 199.7142,65.0"/>
+    <path d="M 228.0976,65.0 C 227.6241,65.0 227.2403,64.6162 227.2403,64.1427 L 227.2403,35.8573 C 227.2403,35.3838 227.6241,35.0 228.0976,35.0 L 262.1268,35.0 C 262.6003,35.0 262.9842,35.3838 262.9842,35.8573 L 262.9842,39.5972 C 262.9842,40.0707 262.6003,40.4545 262.1268,40.4545 L 233.9536,40.4545 L 233.9536,47.0839 L 259.4285,47.0839 C 259.902,47.0839 260.2858,47.4678 260.2858,47.9412 L 260.2858,51.6811 C 260.2858,52.1546 259.902,52.5385 259.4285,52.5385 L 233.9536,52.5385 L 233.9536,59.5455 L 262.1268,59.5455 C 262.6003,59.5455 262.9842,59.9293 262.9842,60.4028 L 262.9842,64.1427 C 262.9842,64.6162 262.6003,65.0 262.1268,65.0 L 228.0976,65.0"/>
+    <path d="M 276.6622,65.0 C 272.3378,65.0 268.8322,61.4944 268.8322,57.17 L 268.8322,35.8573 C 268.8322,35.3838 269.216,35.0 269.6895,35.0 L 274.6882,35.0 C 275.1616,35.0 275.5455,35.3838 275.5455,35.8573 L 275.5455,56.5152 C 275.5455,58.3046 276.9961,59.7552 278.7855,59.7552 L 296.5302,59.7552 C 298.3196,59.7552 299.7702,58.3046 299.7702,56.5152 L 299.7702,35.8573 C 299.7702,35.3838 300.1541,35.0 300.6276,35.0 L 305.6262,35.0 C 306.0997,35.0 306.4835,35.3838 306.4835,35.8573 L 306.4835,57.17 C 306.4835,61.4944 302.9779,65.0 298.6535,65.0 L 276.6622,65.0"/>
+    <path d="M 314.3986,65.0 C 313.9251,65.0 313.5412,64.6162 313.5412,64.1427 L 313.5412,35.8573 C 313.5412,35.3838 313.9251,35.0 314.3986,35.0 L 343.25,35.0 C 346.9779,35.0 350.0,38.0221 350.0,41.75 L 350.0,47.215 C 350.0,50.943 346.9779,53.965 343.25,53.965 L 342.4897,53.965 L 348.7879,63.6762 C 349.1578,64.2466 348.7484,65.0 348.0686,65.0 L 342.4409,65.0 C 342.1426,65.0 341.8658,64.845 341.7099,64.5906 L 335.1984,53.965 L 320.2545,53.965 L 320.2545,64.1427 C 320.2545,64.6162 319.8707,65.0 319.3972,65.0 L 314.3986,65.0 M 343.1983,43.0345 C 343.1983,41.6097 342.0432,40.4545 340.6183,40.4545 L 320.2545,40.4545 L 320.2545,48.4685 L 340.6136,48.5058 C 342.0403,48.5084 343.1983,47.3525 343.1983,45.9258 L 343.1983,43.0345"/>
+  </g>
+</svg>
+      </h1>
+      <p class="tagline">Hardware<span>|</span>Software<span>|</span>Media</p>
+    </div>
+
+    <!-- The index of work: one section per field, one <li> per piece of work. To add a field (machining,
+         3D printing, electronics, ...), copy a whole section; the layout takes any number of both.
+         The icon is a small drawing with viewBox 0 0 40 40. -->
+    <section class="field" aria-labelledby="field-tools">
+      <h2 id="field-tools"><a href="/tools/">Tools</a></h2>
+      <ul class="plates">
+        <li>
+          <a class="plate" href="/tools/deflicker/">
+            <svg class="icon icon-flicker" viewBox="0 0 40 40" aria-hidden="true"><rect class="b" x="2" y="7" width="5" height="26"/><rect class="b dim" x="9.5" y="7" width="5" height="26"/><rect class="b dim" x="17" y="7" width="5" height="26"/><rect class="b" x="24.5" y="7" width="5" height="26"/><rect class="b dim" x="32" y="7" width="5" height="26"/></svg>
+            <span class="plate-name"><span class="to-deflicker">Video deflicker</span></span>
+            <span class="plate-text">Removes light flicker from slow motion.</span>
+          </a>
+        </li>
+        <li>
+          <a class="plate" href="/tools/grid-planner/">
+            <svg class="icon icon-grid" viewBox="0 0 40 40" aria-hidden="true"><rect class="t" x="6.5" y="2" width="8" height="11"/><rect class="t a" x="16" y="2" width="8" height="11"/><rect class="t" x="25.5" y="2" width="8" height="11"/><rect class="t" x="6.5" y="14.5" width="8" height="11"/><rect class="t" x="16" y="14.5" width="8" height="11"/><rect class="t b" x="25.5" y="14.5" width="8" height="11"/><rect class="t" x="6.5" y="27" width="8" height="11"/><rect class="t" x="16" y="27" width="8" height="11"/><rect class="t" x="25.5" y="27" width="8" height="11"/></svg>
+            <span class="plate-name"><span class="to-grid-planner">Profile grid planner</span></span>
+            <span class="plate-text">Plan your grid before you post.</span>
+          </a>
+        </li>
+        <li>
+          <a class="plate" href="/tools/field-kit/">
+            <svg class="icon icon-kit" viewBox="0 0 40 40" aria-hidden="true"><path d="M21 3.5c9-.6 15.800 6 15.500 15.500S30 36.800 20 36.500 3.200 29.500 3.500 19.500 11 4 21 3.500Z"/><path d="M21 10.500c5.500-.3 8.800 3.700 8.500 9s-4 9.800-9.500 10-9.700-4.200-9.500-9.500 4.500-9.200 10.500-9.500Z"/><path class="cone" d="M20 20l3.500 14a14.400 14.400 0 0 0 7.500-4.500z"/><circle cx="20" cy="20" r="2.600"/></svg>
+            <span class="plate-name"><span class="to-field-kit">Field kit planner</span></span>
+            <span class="plate-text">Set up launch day gear in a 3D desert.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+    </div>
+
+    <!-- Loaded after the first picture, see home.js -->
+    <section class="world" id="media" aria-labelledby="media-title">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <canvas id="marks" tabindex="0" role="img" aria-label="Globe with the places we cover. Arrow keys go from place to place, plus and minus zoom. The button All places holds the same places as a list."></canvas>
+      <div class="intro">
+        <h2 id="media-title">Media</h2>
+        <p>Photo and video coverage from around the world.</p>
+      </div>
+      <p class="none" id="none" hidden>This browser cannot show the globe.</p>
+      <section class="place" aria-label="Place in view">
+        <img id="photo" alt="" hidden>
+        <p id="name"></p>
+        <p id="where"></p>
+        <p id="text" hidden></p>
+        <a id="link" href="#media" hidden>See the coverage</a>
+        <div id="list" role="group" aria-label="All places" hidden>
+          <div id="parts" role="group" aria-label="Continents"></div>
+          <ul id="names"></ul>
+        </div>
+        <div class="hands">
+          <button type="button" id="back" aria-label="Previous place" title="Previous place"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+          <button type="button" id="on" aria-label="Next place" title="Next place"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+          <button type="button" id="all" aria-expanded="false" aria-controls="list">All places</button>
+          <button type="button" id="away" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10h11"/></svg></button>
+          <button type="button" id="closer" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.500v11M4.500 10h11"/></svg></button>
+        </div>
+      </section>
+      <footer>
+        <span>&copy; <span id="year">2026</span> ARVEUR</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="/impressum.html">Impressum</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="/privacy.html">Privacy</a>
+      </footer>
+    </section>
+  </main>
+  <script src="/site.js"></script>
+  <script type="module" src="/home.js"></script>
+  <script data-goatcounter="https://arveur.goatcounter.com/count" async src="/vendor/goatcounter/count.js"></script>
+</body>
+</html>
